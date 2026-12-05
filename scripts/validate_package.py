@@ -149,8 +149,45 @@ for relative in (
     "install/setup.md",
     "references/src_standing.png",
     "downloads/samples/phase5_meta.json",
+    "reference_library/web/index.html",
+    "reference_library/web/app.js",
+    "reference_library/web/style.css",
+    "reference_library/web/README.md",
+    "qpose.py",
+    "bin/qpose",
+    "studio/README.md",
+    "studio/pose3d/index.html",
+    "studio/pose3d/app.js",
+    "studio/pose3d/catalog.json",
+    "studio/pose3d/pose_studio/assets/pose_studio_makehuman.v2.bin.gz",
 ):
     check((ROOT / relative).is_file(), f"missing required package file: {relative}")
+
+# qpose card must stay standalone: every preview has to be an embedded data URL
+sys.path.insert(0, str(ROOT))
+try:
+    import qpose
+except Exception as exc:  # noqa: BLE001 - report, do not crash the checker
+    errors.append(f"cannot import qpose.py: {exc}")
+else:
+    try:
+        card_rows = qpose._card_items(qpose._load_pose_catalog())
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"qpose card data failed: {exc}")
+    else:
+        check(len(card_rows) == len(pose_jsons),
+              f"qpose card should include {len(pose_jsons)} poses, found {len(card_rows)}")
+        check(all(str(row.get("preview", "")).startswith("data:image/")
+                  and ";base64," in str(row.get("preview", ""))
+                  for row in card_rows),
+              "qpose card previews must be embedded data: URLs")
+
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    match = re.search(r"^## \[(\d+\.\d+\.\d+)\]", changelog, re.MULTILINE)
+    check(match is not None, "CHANGELOG has no versioned release heading")
+    if match:
+        check(match.group(1) == qpose.VERSION,
+              f"qpose VERSION {qpose.VERSION} does not match CHANGELOG {match.group(1)}")
 
 if errors:
     for error in errors:

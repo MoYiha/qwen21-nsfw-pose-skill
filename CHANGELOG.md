@@ -4,7 +4,55 @@ Notable changes to this package. Format follows [Keep a Changelog](https://keepa
 versions are git tags. The package ships as a skill, not a library, so versions mark
 documented, reproducible states of the scripts + docs rather than an API contract.
 
-## [Unreleased]
+## [1.3.1] — 2026-12-05
+
+### Changed
+
+- `qpose version` / `qpose --version` / `capabilities` now report the package
+  version (`1.3.1`) instead of a separate CLI version starting at `0.1.0`.
+  `scripts/validate_package.py` checks that `qpose.VERSION` matches the top
+  CHANGELOG entry, so the two cannot drift again.
+
+## [1.3.0] — 2026-12-05
+
+Since 1.2.0: an agent-first CLI, a 3D pose viewer, a self-contained side-panel card,
+a local reference picker, and an optional hires refine pass. No breaking changes.
+
+### Added
+
+- **`qpose` CLI** — one agent-first entry point (`qpose.py`, `bin/qpose`).
+  Every command supports `--json` and a stable envelope; `capabilities`
+  describes the full command surface, `doctor` self-checks the environment, and
+  `pose` / `gallery` / `ref` / `generate` wrap the existing scripts. Also adds
+  `--json` to `gallery stats` and `ref collections|stats`, and makes the 3D
+  viewer accept `?pose=<id>` deep links.
+- **`qpose card`** — generates a single self-contained HTML card (2D pose
+  thumbnails, search, select, 3D deep link) for agent side panels such as T3
+  Code's inline HTML renderer. All 55 previews are embedded as `data:` URLs, so
+  the file works from any host, including a remote side panel.
+- **3D pose viewer** — `studio/pose3d/` renders the 55 bundled VNCCS poses with a
+  MakeHuman mannequin (three.js, MIT/CC0 assets): orbit, zoom, pan, pose search,
+  and a pose list with previews. Zero build, no backend; linked from the picker.
+- **Local reference-library web picker** — `reference_library/web/` is a zero-build
+  static picker over the 12 catalogs: filters/search, angle previews, copyable fetch
+  and route-③ commands, a recipe tray. Images show directly by default with an
+optional hide toggle. Run it with
+  `python3 -m http.server 8787` and open `/reference_library/web/`.
+- **`qwen_pose_test.py --refine`** — optional hires pass: 2× lanczos upscale of the
+  decoded image, re-encode, then a low-denoise `KSampler` at the larger size
+  (`--refine-scale` 2.0, `--refine-denoise` 0.35, `--refine-steps` 25). Off by
+  default; the main seed is reused for reproducibility.
+
+### Fixed
+
+- `qpose card` keyboard selection no longer rebuilds the grid, so focus stays on
+  the clicked thumbnail; negative `--limit` is rejected instead of being treated
+  as a Python slice index.
+
+## [1.2.0] — 2026-12-05
+
+Since 1.1.0: an online pose atlas, a 12-collection character reference library, one-command
+gallery poses in route ③, and a selectable VNCCS LoRA. No breaking changes.
 
 ### Added
 
@@ -69,5 +117,6 @@ rewritten README showcase. Routes are now ①②③④ with no gaps.
 Initial stable release: Routes ① T2I and ② Edit, the author recipe and prompt structure,
 boldness tiers L0–L3, the 136-pose VNCCS library, install guide and the author-case reproduction.
 
+[1.2.0]: https://github.com/Arekejoker/qwen21-nsfw-pose-skill/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Arekejoker/qwen21-nsfw-pose-skill/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Arekejoker/qwen21-nsfw-pose-skill/releases/tag/v1.0.0
